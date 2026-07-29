@@ -1,0 +1,13 @@
+services:
+  app:
+    build: ./
+    container_name: budget
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+volumes:
+  node_modules:
