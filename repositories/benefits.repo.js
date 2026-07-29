@@ -13,10 +13,18 @@ async function saveBenefit(data) {
 
 async function findBenefitBYsoldierId(soldierId) {
   const result = await collection.findOne({
-    soldierId: new ObjectId(soldierId),
+    soldierId,
   });
 
   return result;
 }
 
-export const benefitsRepo = { saveBenefit, findBenefitBYsoldierId };
+async function updateBenefit(soldierId, newData) {
+  await collection.updateOne({ soldierId }, { $set: { newData } });
+}
+
+export const benefitsRepo = {
+  saveBenefit,
+  findBenefitBYsoldierId,
+  updateBenefit,
+};
