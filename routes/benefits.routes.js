@@ -1,19 +1,55 @@
 import express from "express";
-import { initBenefitsService } from "../services/benefits.service.js";
+import { benefitsService } from "../services/benefits.service.js";
+import {
+  createBenefitSchema,
+  updateBenefitSchema,
+  validateSchema,
+} from "../middleware.js";
+import { benefitsRepo } from "../repositories/benefits.repo.js";
 
 export const router = express.Router();
 
-router.post("/:soldierId/benefits", async (req, res) => {
+router.post(
+  "/:soldierId/benefits",
+  validateSchema(createBenefitSchema),
+  async (req, res) => {
+    const soldierId = Number(req.params.soldierId);
+    const benefitData = req.body;
+
+    const created = await benefitsService.createBenefitRecord(
+      soldierId,
+      benefitData,
+    );
+
+    res.status(201).json({
+      success: true,
+      message: created,
+    });
+  },
+);
+
+router.get("/:soldierId/benefits", async (req, res) => {
   const soldierId = Number(req.params.soldierId);
-  const benefitData = req.body;
 
-  const newId = await initBenefitsService.createBenefitRecord(
-    soldierId,
-    benefitData,
-  );
+  const benefit = await benefitsService.getBenefitBYsoldierId(soldierId);
 
-  res.status(201).json({
-    success: true,
-    message: `Soldier with id ${soldierId} recieved benefits record id ${newId} successfully`,
-  });
+  res.json({ success: true, data: benefit });
 });
+
+router.patch(
+  "/:soldierId/benefits",
+  validateSchema(updateBenefitSchema),
+  async (req, res) => {
+    const soldierId = Number(req.params.soldierId);
+    const benefitData = req.body;
+
+    const updated = await benefitsService.updateBenefitRecord(
+      soldierId,
+      benefitData,
+    );
+    res.json({
+      success: true,
+      message: updated,
+    });
+  },
+);

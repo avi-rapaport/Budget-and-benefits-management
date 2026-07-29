@@ -3,7 +3,13 @@ import { benefitsRepo } from "../repositories/benefits.repo.js";
 const repo = benefitsRepo;
 
 async function createBenefitRecord(soldierId, benefitData) {
-  const exists = await repo.findBenefitBYsoldierId(soldierId);
+  if (soldierId === "isNan") {
+    const error = new Error("Invalid or missing ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const exists = await repo.findBenefitBySoldierId(soldierId);
   if (exists) {
     const error = new Error(
       `Soldier id ${soldierId} already have benefit record`,
@@ -32,11 +38,17 @@ async function createBenefitRecord(soldierId, benefitData) {
   };
 
   const newId = await repo.saveBenefit(benefitRecord);
-  return newId;
+  return `Soldier with id ${soldierId} recieved benefits record id ${newId} successfully: ${benefitRecord}`;
 }
 
-async function getBenefitBYsoldierId(soldierId) {
-  const benefit = await repo.findBenefitBYsoldierId(soldierId);
+async function getBenefitBySoldierId(soldierId) {
+  if (soldierId === "isNan") {
+    const error = new Error("Invalid or missing ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const benefit = await repo.findBenefitBySoldierId(soldierId);
   if (!benefit) {
     const error = new Error(
       `Benefit record of soldier ID ${soldierId} not found!`,
@@ -49,16 +61,22 @@ async function getBenefitBYsoldierId(soldierId) {
 }
 
 async function updateBenefitRecord(soldierId, benefitData) {
-  const benefit = await getBenefitBYsoldierId(soldierId);
+  if (soldierId === "isNan") {
+    const error = new Error("Invalid or missing ID");
+    error.status = 400;
+    throw error;
+  }
 
-  const { benefitType, details, decisionReason, budgetApproved, decisionDate } =
-    benefitData;
+  const benefit = await getBenefitBySoldierId(soldierId);
+
+  const { benefitType, details, decisionReason, budgetApproved } = benefitData;
 
   const updatedRecord = { ...benefit };
 
   updatedRecord.currentBenefitType = benefitType;
-  if (!decisionDate) decisionDate = new Date();
-  updatedRecord.history[history.length - 1].endDate = decisionDate;
+  const decisionDate = benefitData.decisionDate || new Date();
+  updatedRecord.history[updatedRecord.history.length - 1].endDate =
+    decisionDate;
 
   updatedRecord.history.push({
     startDate: decisionDate,
@@ -69,10 +87,11 @@ async function updateBenefitRecord(soldierId, benefitData) {
     details,
   });
   await repo.updateBenefit(soldierId, updatedRecord);
+  return `Soldier with id ${soldierId} recieved updated benefits record successfully: ${updatedRecord}`;
 }
 
-export const initBenefitsService = {
+export const benefitsService = {
   createBenefitRecord,
-  getBenefitBYsoldierId,
+  getBenefitBySoldierId,
   updateBenefitRecord,
 };

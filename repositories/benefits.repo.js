@@ -1,4 +1,4 @@
-import { Collection, ObjectId } from "mongodb";
+import { Collection } from "mongodb";
 import { connectToMongo } from "../db/mongo.db.js";
 
 const db = await connectToMongo();
@@ -11,7 +11,7 @@ async function saveBenefit(data) {
   return result.insertedId.toString();
 }
 
-async function findBenefitBYsoldierId(soldierId) {
+async function findBenefitBySoldierId(soldierId) {
   const result = await collection.findOne({
     soldierId,
   });
@@ -20,11 +20,11 @@ async function findBenefitBYsoldierId(soldierId) {
 }
 
 async function updateBenefit(soldierId, newData) {
-  await collection.updateOne({ soldierId }, { $set: { newData } });
+  await collection.updateOne({ soldierId }, { $set: newData });
 }
 
 export const benefitsRepo = {
   saveBenefit,
-  findBenefitBYsoldierId,
+  findBenefitBySoldierId,
   updateBenefit,
 };
