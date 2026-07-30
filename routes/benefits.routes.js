@@ -32,7 +32,7 @@ router.post(
 router.get("/:soldierId/benefits", async (req, res) => {
   const soldierId = Number(req.params.soldierId);
 
-  const benefit = await benefitsService.getBenefitBYsoldierId(soldierId);
+  const benefit = await benefitsService.getBenefitBySoldierId(soldierId);
 
   res.json({ success: true, data: benefit });
 });

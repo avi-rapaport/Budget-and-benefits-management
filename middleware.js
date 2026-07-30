@@ -65,7 +65,7 @@ export function validateSchema(schema) {
       }
 
       if (details && !details.success) {
-        const fieldsError = JSON.parse(result.error).map(
+        const fieldsError = JSON.parse(details.error).map(
           (f) => f.path + ": " + f.message,
         );
 

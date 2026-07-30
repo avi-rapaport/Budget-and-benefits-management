@@ -21,13 +21,15 @@ async function createBenefitRecord(soldierId, benefitData) {
   const { unit, benefitType, details, decisionReason, budgetApproved } =
     benefitData;
 
+  const startDate = benefitData.startDate || new Date();
+
   const benefitRecord = {
     soldierId,
     unit,
     currentBenefitType: benefitType,
     history: [
       {
-        startDate: new Date(),
+        startDate,
         endDate: null,
         decisionReason,
         budgetApproved,
