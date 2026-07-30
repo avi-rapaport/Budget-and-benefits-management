@@ -14,7 +14,7 @@ async function findTransactionsOfBudget(budgetId) {
   const { data, error } = await sb
     .from("transactions")
     .select()
-    .filter("budgetId", budgetId);
+    .eq("budgetId", budgetId);
 
   if (error) throw error;
 

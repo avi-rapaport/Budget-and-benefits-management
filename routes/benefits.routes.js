@@ -16,14 +16,15 @@ router.post(
     const soldierId = Number(req.params.soldierId);
     const benefitData = req.body;
 
-    const created = await benefitsService.createBenefitRecord(
+    const { newId, created } = await benefitsService.createBenefitRecord(
       soldierId,
       benefitData,
     );
 
     res.status(201).json({
       success: true,
-      message: created,
+      message: `Soldier with id ${soldierId} recieved benefits record id ${newId} successfully`,
+      data: created,
     });
   },
 );
@@ -49,7 +50,8 @@ router.patch(
     );
     res.json({
       success: true,
-      message: updated,
+      message: `Soldier with id ${soldierId} recieved updated benefits record successfully`,
+      data: updated,
     });
   },
 );

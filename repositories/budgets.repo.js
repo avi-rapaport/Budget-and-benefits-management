@@ -8,7 +8,12 @@ async function saveBudget(newBudget) {
 }
 
 async function findBudgets(filter) {
-  const { data, error } = await sb.from("budgets").select().filter(filter);
+  let query = sb.from("budgets").select();
+
+  if (filter && Object.keys(filter).length > 0) {
+    query = query.match(filter);
+  }
+  const { data, error } = await query;
   if (error) throw error;
   return data;
 }

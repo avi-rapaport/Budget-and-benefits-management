@@ -38,7 +38,7 @@ async function createBenefitRecord(soldierId, benefitData) {
   };
 
   const newId = await repo.saveBenefit(benefitRecord);
-  return `Soldier with id ${soldierId} recieved benefits record id ${newId} successfully: ${benefitRecord}`;
+  return { newId, benefitRecord };
 }
 
 async function getBenefitBySoldierId(soldierId) {
@@ -87,7 +87,7 @@ async function updateBenefitRecord(soldierId, benefitData) {
     details,
   });
   await repo.updateBenefit(soldierId, updatedRecord);
-  return `Soldier with id ${soldierId} recieved updated benefits record successfully: ${updatedRecord}`;
+  return updatedRecord;
 }
 
 export const benefitsService = {

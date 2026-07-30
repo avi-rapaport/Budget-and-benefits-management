@@ -1,7 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { router as benefitsRouter } from "./routes/benefits.routes.js";
-import { router as budgetsRouter } from "./routes/budgets.routes.js";
+import { router as budgetsRouter } from "./routes/budgets&transactions.routes.js";
 import { errorHandler } from "./middleware.js";
 
 const PORT = process.env.PORT;

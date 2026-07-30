@@ -1,4 +1,4 @@
-import { record, success, z } from "zod";
+import { record, z } from "zod";
 
 export const createBenefitSchema = z.object({
   unit: z.string(),
@@ -16,11 +16,42 @@ export const updateBenefitSchema = z.object({
   decisionDate: z.string().optional(),
 });
 
+const giftCardDetails = z.object({
+  cardProvider: z.string(),
+  monthlyValue: z.number().positive(),
+  validMerchants: z.array(z.string()),
+});
+
+const diningHallDetails = z.object({
+  baseId: z.number(),
+  kosherLevel: z.string(),
+  mealTimes: z.array(z.string()),
+});
+
 export function validateSchema(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
+      const fieldsError = JSON.parse(result.error).map(
+        (f) => f.path + ": " + f.message,
+      );
+
+      const error = new Error("Validation failed!");
+      error.fieldsError = fieldsError;
+      error.status = 400;
+      return next(error);
+    }
+
+    let details;
+
+    if (req.body.benefitType === "giftCard") {
+      details = giftCardDetails.safeParse(req.body.details);
+    } else {
+      details = diningHallDetails.safeParse(req.body.details);
+    }
+
+    if (!details.success) {
       const fieldsError = JSON.parse(result.error).map(
         (f) => f.path + ": " + f.message,
       );
@@ -46,7 +77,7 @@ export function errorHandler(err, req, res, next) {
   }
 
   if (err.errno === 1452) {
-    res
+    return res
       .status(422)
       .json({ success: false, message: "Foreign key of budgetId not exist!" });
   }
