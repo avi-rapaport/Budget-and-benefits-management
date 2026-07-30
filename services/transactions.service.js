@@ -1,15 +1,15 @@
 import { transactionsRepo } from "../repositories/transactions.repo.js";
+import { budgetsRepo } from "../repositories/budgets.repo.js";
 import { budgetsService } from "./budgets.service.js";
 
-function initTransactionsService(repo) {
+export function initTransactionsService(repo) {
   async function createTransaction(newTransaction) {
     const { amount, budgetId } = newTransaction;
-    const budgets = await budgetsService.getBudgets({});
-    const budgetToSpentFrom = budgets.find((b) => b.id === budgetId);
+    const budgetToSpentFrom = await budgetsRepo.findBudgetById(budgetId);
 
     if (!budgetToSpentFrom) {
-      const error = new Error(`Budget with id ${budgetId} not found!`);
-      error.status = 404;
+      const error = new Error(`Foreign key of budgetId ${budgetId} not exist!`);
+      error.status = 422;
       throw error;
     }
 
@@ -27,14 +27,14 @@ function initTransactionsService(repo) {
   }
 
   async function getTransactionsOfBudget(budgetId) {
-    const result = await repo.findTransactionsOfBudget(budgetId);
-
-    if (result.length === 0) {
-      const error = new Error(`Budget with id ${budgetId} not found!`);
+    const budget = await budgetsRepo.findBudgetById(budgetId);
+    if (!budget) {
+      const error = new Error(`Budget with id ${budgetId} not found`);
       error.status = 404;
       throw error;
     }
 
+    const result = await repo.findTransactionsOfBudget(budgetId);
     return result;
   }
 

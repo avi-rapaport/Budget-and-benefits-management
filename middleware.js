@@ -90,12 +90,6 @@ export function errorHandler(err, req, res, next) {
     jsonResponse.fieldsError = err.fieldsError;
   }
 
-  if (err.errno === 1452) {
-    return res
-      .status(422)
-      .json({ success: false, message: "Foreign key of budgetId not exist!" });
-  }
-
   console.error(err.message);
   res.status(status).json(jsonResponse);
 }

@@ -1,7 +1,7 @@
 import { budgetsRepo } from "../repositories/budgets.repo.js";
 import { transactionsRepo } from "../repositories/transactions.repo.js";
 
-function initBudgetsService(repo) {
+export function initBudgetsService(repo) {
   async function createBudget(newBudget) {
     const { unit, month, benefitType } = newBudget;
 

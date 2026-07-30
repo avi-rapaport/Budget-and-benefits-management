@@ -1,4 +1,2 @@
 node_modules
 .env
-# not the real tests
-test.js

@@ -18,4 +18,11 @@ async function findBudgets(filter) {
   return data;
 }
 
-export const budgetsRepo = { saveBudget, findBudgets };
+async function findBudgetById(id) {
+  const { data, error } = await sb.from("budgets").select().eq("id", id);
+
+  if (error) throw error;
+  return data[0];
+}
+
+export const budgetsRepo = { saveBudget, findBudgets, findBudgetById };
