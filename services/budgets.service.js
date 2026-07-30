@@ -41,6 +41,9 @@ function initBudgetsService(repo) {
           const remainingAmount = budget.allocatedAmount - spentAmount;
           budget.spentAmount = spentAmount;
           budget.remainingAmount = remainingAmount;
+        } else {
+          budget.spentAmount = 0;
+          budget.remainingAmount = budget.allocatedAmount;
         }
       }
     }

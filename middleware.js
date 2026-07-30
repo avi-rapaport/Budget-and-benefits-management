@@ -28,6 +28,18 @@ const diningHallDetails = z.object({
   mealTimes: z.array(z.string()),
 });
 
+export const budgetSchema = z.object({
+  unit: z.string(),
+  benefitType: z.enum(["giftCard", "diningHall"]),
+  month: z.string(),
+  allocatedAmount: z.number().positive(),
+});
+
+export const transactionSchema = z.object({
+  amount: z.number().positive(),
+  reason: z.string().optional(),
+});
+
 export function validateSchema(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body);
@@ -43,23 +55,25 @@ export function validateSchema(schema) {
       return next(error);
     }
 
-    let details;
+    if ([createBenefitSchema, updateBenefitSchema].includes(schema)) {
+      let details;
 
-    if (req.body.benefitType === "giftCard") {
-      details = giftCardDetails.safeParse(req.body.details);
-    } else {
-      details = diningHallDetails.safeParse(req.body.details);
-    }
+      if (req.body.benefitType === "giftCard") {
+        details = giftCardDetails.safeParse(req.body.details);
+      } else {
+        details = diningHallDetails.safeParse(req.body.details);
+      }
 
-    if (!details.success) {
-      const fieldsError = JSON.parse(result.error).map(
-        (f) => f.path + ": " + f.message,
-      );
+      if (details && !details.success) {
+        const fieldsError = JSON.parse(result.error).map(
+          (f) => f.path + ": " + f.message,
+        );
 
-      const error = new Error("Validation failed!");
-      error.fieldsError = fieldsError;
-      error.status = 400;
-      return next(error);
+        const error = new Error("Validation failed!");
+        error.fieldsError = fieldsError;
+        error.status = 400;
+        return next(error);
+      }
     }
 
     req.body = result.data;

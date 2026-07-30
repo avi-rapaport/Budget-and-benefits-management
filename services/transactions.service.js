@@ -4,21 +4,25 @@ import { budgetsService } from "./budgets.service.js";
 function initTransactionsService(repo) {
   async function createTransaction(newTransaction) {
     const { amount, budgetId } = newTransaction;
-    const budgets = await budgetsService.getBudgets();
-    const reminingAmountInBudget = budgets.find(
-      (b) => b.id === budgetId,
-    ).reminingAmount;
+    const budgets = await budgetsService.getBudgets({});
+    const budgetToSpentFrom = budgets.find((b) => b.id === budgetId);
 
-    if (amount > reminingAmountInBudget) {
+    if (!budgetToSpentFrom) {
+      const error = new Error(`Budget with id ${budgetId} not found!`);
+      error.status = 404;
+      throw error;
+    }
+
+    if (amount > budgetToSpentFrom.remainingAmount) {
       const error = new Error(
-        "The budget amount is not sufficient for this transaction!",
+        `The budget amount is not sufficient for this transaction! | RemainingAmount ${budgetToSpentFrom.remainingAmount}`,
       );
       error.status = 400;
       throw error;
     }
 
     const result = await repo.saveTransaction(newTransaction);
-    const updatedRemining = reminingAmountInBudget - amount;
+    const updatedRemining = budgetToSpentFrom.remainingAmount - amount;
     return { result, updatedRemining };
   }
 

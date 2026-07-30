@@ -1,10 +1,15 @@
 import express from "express";
 import { budgetsService } from "../services/budgets.service.js";
 import { transactionsService } from "../services/transactions.service.js";
+import {
+  budgetSchema,
+  transactionSchema,
+  validateSchema,
+} from "../middleware.js";
 
 export const router = express.Router();
 
-router.post("/", async (req, res) => {
+router.post("/", validateSchema(budgetSchema), async (req, res) => {
   const newBudget = req.body;
 
   const result = await budgetsService.createBudget(newBudget);
@@ -15,25 +20,29 @@ router.post("/", async (req, res) => {
   });
 });
 
-router.post("/:id/spend", async (req, res) => {
-  const budgetId = Number(req.params.id);
-  const transactionData = req.body;
-  const newTransaction = { budgetId, ...transactionData };
+router.post(
+  "/:id/spend",
+  validateSchema(transactionSchema),
+  async (req, res) => {
+    const budgetId = Number(req.params.id);
+    const transactionData = req.body;
+    const newTransaction = { budgetId, ...transactionData };
 
-  const { result, updatedRemining } =
-    await transactionsService.createTransaction(newTransaction);
+    const { result, updatedRemining } =
+      await transactionsService.createTransaction(newTransaction);
 
-  res.status(201).json({
-    success: true,
-    message: `Transactions completed successfully
-Remining amount in budget: ${updatedRemining}`,
-    data: result,
-  });
-});
+    res.status(201).json({
+      success: true,
+      message: `Transactions completed successfully | Remining amount in budget: ${updatedRemining}`,
+      data: result,
+    });
+  },
+);
 
 router.get("/", async (req, res) => {
   const query = req.query;
   const result = await budgetsService.getBudgets(query);
+
   res.json({ success: true, data: result });
 });
 
