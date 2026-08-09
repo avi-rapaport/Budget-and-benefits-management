@@ -4,7 +4,7 @@ async function saveBudget(newBudget) {
   const { data, error } = await sb.from("budgets").insert(newBudget).select();
   if (error) throw error;
 
-  return data;
+  return data[0];
 }
 
 async function findBudgets(filter) {

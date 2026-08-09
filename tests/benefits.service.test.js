@@ -28,6 +28,7 @@ describe("Benefits testing", () => {
 
       assert.strictEqual(result.newId, 1);
       assert.strictEqual(result.benefitRecord.unit, "8200");
+      assert.strictEqual(benefitsRepo.saveBenefit.mock.calls.length, 1);
     });
 
     test("should throw 409 error when benefit record already exists", async () => {
@@ -42,6 +43,7 @@ describe("Benefits testing", () => {
         },
         { status: 409 },
       );
+      assert.strictEqual(benefitsRepo.saveBenefit.mock.calls.length, 0);
     });
   });
 });
